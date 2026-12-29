@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pocket Arcade: 27 Original Mini Games</title>
-<meta name="description" content="Pocket Arcade: 27 original free mini games, including trivia and 20 Questions, you can play in your browser, like a crystal clicker, comet dodger, pet memory match, snake, brick breaker, mini golf, rhythm game and maze runner. Play with mouse, touch or keyboard and beat your best score.">
-<meta property="og:title" content="Pocket Arcade: 27 original mini games">
-<meta property="og:description" content="Play 27 original mini games in your browser and beat your best score.">
+<title>Pocket Arcade: 28 Original Mini Games</title>
+<meta name="description" content="Pocket Arcade: 28 original free mini games, including a downhill truck crash game, trivia and 20 Questions, you can play in your browser, like a crystal clicker, comet dodger, pet memory match, snake, brick breaker, mini golf, rhythm game and maze runner. Play with mouse, touch or keyboard and beat your best score.">
+<meta property="og:title" content="Pocket Arcade: 28 original mini games">
+<meta property="og:description" content="Play 28 original mini games in your browser and beat your best score.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,7 +64,7 @@ body.playing .top,body.playing main,body.playing footer{display:none}
 <body>
 <header class="top"><div class="wrap">
 <h1>Pocket Arcade</h1>
-<p>27 original mini games. Pick one, play it, then come back and beat your best score.</p>
+<p>28 original mini games. Pick one, play it, then come back and beat your best score.</p>
 <div class="acts"><button id="rand">Play a random game</button><nav id="chips" aria-label="Filter games"></nav></div>
 </div></header>
 <main class="wrap"><div id="grid"></div></main>
@@ -796,6 +796,20 @@ draw(s,c){bg(c,'#123c4a');ci(c,180,120,58,'#1b5566');ci(c,180,120,40+Math.sin(s.
 down(s,x,y){if(y<320||y>376||s.mode==='done')return;const k=Math.floor((x-20)/110);if(k<0||k>2)return;if(s.mode==='guess'&&k===2)return;mrAns(s,k===0?1:k===1?0:2)},
 key(s,k,r){if(r||s.mode==='done')return;if(k==='y')mrAns(s,1);if(k==='n')mrAns(s,0);if(k==='u'&&s.mode==='ask')mrAns(s,2)}});
 
+/* 28 Brakes Out! (its own page) */
+add({id:'brakes-out',name:'Brakes Out!',tag:'Action',unit:'Cash',link:'brakes-out/',blurb:'Roll a rusty truck down a huge mountain. Crash big, get paid, unlock semis.',
+how:'Opens in its own page.',
+start(s){s.t=0},step(s,d){s.t+=d},
+draw(s,c){const g=c.createLinearGradient(0,0,0,540);g.addColorStop(0,'#8FD3F4');g.addColorStop(1,'#d6f0fb');c.fillStyle=g;c.fillRect(0,0,W,H);
+  poly(c,[0,300,90,230,170,280,260,200,360,260,360,540,0,540],'#7cc1a8');
+  for(let i=0;i<6;i++){const x=20+i*64,y=300+i*14;poly(c,[x,y-60,x-22,y,x+22,y],'#0E8A63');poly(c,[x,y-60,x-9,y-44,x+9,y-44],'#fff')}
+  poly(c,[0,330,360,430,360,540,0,540],'#5d4634');poly(c,[0,318,360,418,360,442,0,342],'#2B2F33');poly(c,[0,312,360,412,360,420,0,320],'#ffffff');
+  poly(c,[150,360,230,384,230,352],'#2B2F33');for(let i=0;i<4;i++){poly(c,[230,352+i*8,230,356+i*8,226,358+i*8],'#F5A623')}
+  c.save();c.translate(250,250);c.rotate(-.35);rr(c,-56,-18,112,30,8,'#d08a2e');rr(c,-8,-42,46,30,8,'#d08a2e');rr(c,2,-36,26,18,4,'#bfe6f7');
+  ci(c,10,-28,6,'#fff');ci(c,10,-32,6,'#F5A623');ci(c,-36,14,15,'#1c1f22');ci(c,-36,14,8,'#c9ced3');ci(c,36,14,15,'#1c1f22');ci(c,36,14,8,'#c9ced3');c.restore();
+  for(let i=0;i<5;i++)ci(c,170-i*16,300+i*6,9-i,'#F5A623');
+  rr(c,40,40,280,110,14,'#ffffff');rr(c,48,48,264,94,10,'#0B6E4F');tx(c,'BRAKES OUT!',180,88,44,'#ffffff');tx(c,'DOWNHILL TRUCK SMASH',180,124,16,'#F5A623')}});
+
 /* ---------- shell ---------- */
 const pc=$('cv'),px=pc.getContext('2d');
 function $(i){return document.getElementById(i)}
@@ -807,7 +821,8 @@ function fresh(){const s={score:0};G.start(s);return s}
 const grid=$('grid'),tags=['All','Action','Reflex','Brain','Arcade'];let filt='All';
 $('chips').innerHTML=tags.map(t=>`<button class="chip" data-t="${t}" aria-pressed="${t==='All'}">${t}</button>`).join('');
 grid.innerHTML=games.map(g=>`<button class="card" data-id="${g.id}" data-tag="${g.tag}"><canvas width="240" height="300" aria-hidden="true"></canvas><span class="nm">${g.name}</span><span class="bl">${g.blurb}</span><span class="meta"><span class="tag">${g.tag}</span><span class="best"></span></span></button>`).join('');
-function paintBest(){for(const b of grid.querySelectorAll('.card')){const g=games.find(q=>q.id===b.dataset.id),v=best[g.id];b.querySelector('.best').textContent=v==null?'':'Best '+fmt(v)}}
+function linkBest(){try{const s=JSON.parse(localStorage.getItem('brakes-out-v1')||'null');return s&&s.best&&s.best.pay>0?'Best $'+Math.floor(s.best.pay).toLocaleString('en-US'):''}catch(e){return ''}}
+function paintBest(){for(const b of grid.querySelectorAll('.card')){const g=games.find(q=>q.id===b.dataset.id),v=best[g.id];b.querySelector('.best').textContent=g.link?linkBest():v==null?'':'Best '+fmt(v)}}
 function thumb(b){if(b._t)return;b._t=1;const g=games.find(q=>q.id===b.dataset.id),c=b.querySelector('canvas').getContext('2d');try{const s={score:0};g.start(s);for(let k=0;k<70;k++)g.step(s,1/60);
   c.setTransform(2/3,0,0,2/3,0,-20);g.draw(s,c)}catch(e){c.setTransform(1,0,0,1,0,0);c.fillStyle='#2a2036';c.fillRect(0,0,240,300)}}
 function thumbs(){const cards=[...grid.querySelectorAll('.card')];if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);thumb(e.target)}},{rootMargin:'200px'});cards.forEach(b=>io.observe(b))}else cards.forEach(thumb)}
@@ -815,15 +830,16 @@ paintBest();
 {let done=0;const go=()=>{if(!done){done=1;thumbs()}};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);setTimeout(go,1500)}
 $('chips').addEventListener('click',e=>{const t=e.target.closest('.chip');if(!t)return;filt=t.dataset.t;for(const c of $('chips').children)c.setAttribute('aria-pressed',c===t);
   for(const b of grid.children)b.style.display=filt==='All'||b.dataset.tag===filt?'':'none'});
-grid.addEventListener('click',e=>{const b=e.target.closest('.card');if(b)location.hash=b.dataset.id});
-$('rand').addEventListener('click',()=>{location.hash=games[RI(0,games.length-1)].id});
+function goLink(g){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'game/'+g.id,title:g.name,event:true})}catch(e){}location.href=g.link}
+grid.addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;const g=games.find(q=>q.id===b.dataset.id);if(g&&g.link)goLink(g);else location.hash=b.dataset.id});
+$('rand').addEventListener('click',()=>{const g=games[RI(0,games.length-1)];if(g.link)goLink(g);else location.hash=g.id});
 
 let SC=2,Q=1,rect=null,slow=0,ema=1/60;
 function size(){const r=pc.getBoundingClientRect();rect=r;const dpr=Math.min(window.devicePixelRatio||1,2)*Q,w=Math.max(180,Math.round(r.width*dpr));if(pc.width!==w){pc.width=w;pc.height=Math.round(w*1.5);px._f=0}SC=pc.width/W}
 function fit(){const bx=$('box'),w=bx.clientWidth-16,h=bx.clientHeight-10,sw=Math.max(200,Math.min(w,h*2/3));$('stage').style.width=sw+'px';$('stage').style.height=sw*1.5+'px';size()}
 addEventListener('resize',fit);
 function ov(t,m,sc,go){$('ovt').textContent=t;$('ovm').textContent=m;$('ovs').innerHTML='';if(sc)$('ovs').append(...sc);$('ovgo').textContent=go;$('ov').classList.add('on');setTimeout(()=>$('ovgo').focus(),30)}
-function openGame(id){const g=games.find(q=>q.id===id);if(!g)return closeGame();G=g;cur=fresh();run=false;for(const k in keys)keys[k]=false;
+function openGame(id){const g=games.find(q=>q.id===id);if(!g)return closeGame();if(g.link){location.replace(g.link);return}G=g;cur=fresh();run=false;for(const k in keys)keys[k]=false;
   $('play').classList.add('on');$('gname').textContent=g.name;$('ul').textContent=g.unit;$('bs').textContent=fmt(best[g.id]);sy=scrollY;document.body.classList.add('playing');Q=1;slow=0;ema=1/60;fit();kick();
   ov(g.name,g.how,null,'Play');hotSave();try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'game/'+g.id,title:g.name,event:true})}catch(e){}}
 function closeGame(){cur=null;G=null;run=false;$('play').classList.remove('on');$('ov').classList.remove('on');document.body.classList.remove('playing');scrollTo(0,sy);paintBest();hotSave()}

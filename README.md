@@ -1,5 +1,5 @@
 # Pocket Arcade
 
-25 original mini games in one web page. Play with mouse, touch or keyboard and beat your best score.
+28 original mini games. Most are in `index.html`; the bigger truck game Brakes Out! lives in `brakes-out/`. Play with mouse, touch or keyboard and beat your best score.
 
-Everything is in `index.html`. Best scores save in your own browser.
+Best scores save in your own browser.
