@@ -797,7 +797,7 @@ down(s,x,y){if(y<320||y>376||s.mode==='done')return;const k=Math.floor((x-20)/11
 key(s,k,r){if(r||s.mode==='done')return;if(k==='y')mrAns(s,1);if(k==='n')mrAns(s,0);if(k==='u'&&s.mode==='ask')mrAns(s,2)}});
 
 /* 28 Brakes Out! (its own page) */
-add({id:'brakes-out',name:'Brakes Out!',tag:'Action',unit:'Cash',link:'brakes-out/',blurb:'Roll a rusty truck down a huge mountain. Crash big, get paid, unlock semis.',
+add({id:'brakes-out',name:'Brakes Out!',tag:'Action',unit:'Cash',link:'brakes-out/',blurb:'A 3D downhill truck crash game. Crash big, get paid, unlock semis.',
 how:'Opens in its own page.',
 start(s){s.t=0},step(s,d){s.t+=d},
 draw(s,c){const g=c.createLinearGradient(0,0,0,540);g.addColorStop(0,'#8FD3F4');g.addColorStop(1,'#d6f0fb');c.fillStyle=g;c.fillRect(0,0,W,H);
