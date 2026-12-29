@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pocket Arcade: 25 Original Mini Games</title>
-<meta name="description" content="Pocket Arcade: 25 original free mini games you can play in your browser, like a crystal clicker, comet dodger, pet memory match, snake, brick breaker, mini golf, rhythm game and maze runner. Play with mouse, touch or keyboard and beat your best score.">
-<meta property="og:title" content="Pocket Arcade: 25 original mini games">
-<meta property="og:description" content="Play 25 original mini games in your browser and beat your best score.">
+<title>Pocket Arcade: 27 Original Mini Games</title>
+<meta name="description" content="Pocket Arcade: 27 original free mini games, including trivia and 20 Questions, you can play in your browser, like a crystal clicker, comet dodger, pet memory match, snake, brick breaker, mini golf, rhythm game and maze runner. Play with mouse, touch or keyboard and beat your best score.">
+<meta property="og:title" content="Pocket Arcade: 27 original mini games">
+<meta property="og:description" content="Play 27 original mini games in your browser and beat your best score.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,7 +64,7 @@ body.playing .top,body.playing main,body.playing footer{display:none}
 <body>
 <header class="top"><div class="wrap">
 <h1>Pocket Arcade</h1>
-<p>25 original mini games. Pick one, play it, then come back and beat your best score.</p>
+<p>27 original mini games. Pick one, play it, then come back and beat your best score.</p>
 <div class="acts"><button id="rand">Play a random game</button><nav id="chips" aria-label="Filter games"></nav></div>
 </div></header>
 <main class="wrap"><div id="grid"></div></main>
@@ -670,6 +670,131 @@ draw(s,c){bg(c,'#ffd9a0');ci(c,180,190,150,'#ffcf86');tx(c,'Level '+s.lv,20,34,2
   if(s.fall){c.save();c.translate(180,s.fall.y);c.rotate(s.fall.a);line(c,0,0,0,48,4,'#1c1226');ci(c,0,50,7,'#ff5b4f');c.restore(),c._f=0}
   for(let i=0;i<s.need-(s.fly?1:0);i++)ci(c,24,520-i*16,5,'#1c1226');if(s.nx)tx(c,'Level clear!',180,390,34,'#1c1226');P.draw(c,s.ps)},
 down(s){pwThrow(s)},key(s,k,r){if(k===' '&&!r)pwThrow(s)}});
+
+/* text wrap helper */
+function wrap(c,s,x,y,mw,lh,z,col,fn){c.font=fn?'800 '+z+'px Nunito,sans-serif':z+'px "Lilita One",Impact,sans-serif';c._f=c.font;const ws=String(s).split(' '),ls=[];let l='';
+  for(const w of ws){const t=l?l+' '+w:w;if(c.measureText(t).width>mw&&l){ls.push(l);l=w}else l=t}if(l)ls.push(l);
+  c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';const y0=y-(ls.length-1)*lh/2;ls.forEach((t,i)=>c.fillText(t,x,y0+i*lh));return ls.length}
+
+/* 26 Trivia Blitz */
+const TQ=[
+['Space','Which planet is the hottest?','Venus','Mercury','Mars','Jupiter'],
+['Animals','How many hearts does an octopus have?','3','1','2','8'],
+['World','What is the largest ocean on Earth?','Pacific','Atlantic','Indian','Arctic'],
+['Animals','What is the tallest animal?','Giraffe','Elephant','Camel','Ostrich'],
+['Animals','How many legs does a spider have?','8','6','10','12'],
+['Animals','What is the fastest land animal?','Cheetah','Lion','Horse','Greyhound'],
+['Space','Which planet has the most known moons?','Saturn','Earth','Mars','Venus'],
+['Weird facts','What color is a polar bear\'s skin?','Black','White','Pink','Gray'],
+['Space','What is the biggest planet in our solar system?','Jupiter','Saturn','Neptune','Earth'],
+['Animals','What is a baby kangaroo called?','Joey','Cub','Kit','Pup'],
+['Food','Which fruit has its seeds on the outside?','Strawberry','Blueberry','Cherry','Grape'],
+['Sports','How many players does a soccer team have on the field?','11','9','10','12'],
+['Games','In chess, which piece moves in an L shape?','Knight','Bishop','Rook','Queen'],
+['Games','How many squares are on a chessboard?','64','36','81','100'],
+['Weird facts','What is the hardest natural material?','Diamond','Gold','Iron','Granite'],
+['Space','About how long does sunlight take to reach Earth?','8 minutes','8 seconds','8 hours','8 days'],
+['Animals','Which is the only mammal that can truly fly?','Bat','Flying squirrel','Sugar glider','Colugo'],
+['Animals','What is the largest animal ever known to have lived?','Blue whale','T. rex','Megalodon','Woolly mammoth'],
+['Animals','What is a group of crows called?','A murder','A pack','A herd','A school'],
+['Weird facts','How many bones does an adult human have?','206','106','306','156'],
+['Space','Which planet is called the Red Planet?','Mars','Venus','Jupiter','Mercury'],
+['Food','What is the main ingredient in guacamole?','Avocado','Cucumber','Pea','Lime'],
+['Animals','Which sea creature has no brain?','Jellyfish','Octopus','Shark','Seahorse'],
+['Sports','How long is a normal soccer match, not counting extra time?','90 minutes','60 minutes','80 minutes','120 minutes'],
+['Animals','Which animal has fingerprints almost like a human\'s?','Koala','Dog','Cat','Parrot'],
+['Space','Which planet spins on its side?','Uranus','Neptune','Saturn','Mars'],
+['Games','What do all the dots on a normal six-sided die add up to?','21','18','24','36'],
+['Weird facts','What is the largest desert in the world?','Antarctica','Sahara','Gobi','Arabian'],
+['Weird facts','What is the largest organ of the human body?','Skin','Liver','Brain','Heart'],
+['Animals','Which animal can regrow its legs?','Axolotl','Frog','Turtle','Lizard'],
+['Space','What is the smallest planet in our solar system?','Mercury','Mars','Venus','Pluto'],
+['Weird facts','How many hours are in a week?','168','144','172','120'],
+['Weird facts','What is the national animal of Scotland?','Unicorn','Lion','Eagle','Stag'],
+['Animals','What is a shark\'s skeleton made of?','Cartilage','Bone','Shell','Wood-like fiber'],
+['Food','Which fruit is famous for its very strong smell?','Durian','Mango','Papaya','Kiwi'],
+['Music','How many keys does a standard piano have?','88','66','72','100'],
+['Music','How many strings does a standard guitar have?','6','4','5','8'],
+['World','What is the tallest mountain above sea level?','Mount Everest','K2','Kilimanjaro','Mont Blanc'],
+['Space','Which planet is light enough that it would float in a giant bathtub?','Saturn','Jupiter','Earth','Mars'],
+['Weird facts','How many teeth does an adult human usually have?','32','28','36','24'],
+['Animals','Which of these birds cannot fly?','Penguin','Eagle','Sparrow','Pigeon'],
+['Sports','In which sport do you hit a shuttlecock?','Badminton','Tennis','Squash','Golf'],
+['Sports','How many rings are on the Olympic flag?','5','4','6','7'],
+['Weird facts','Which metal is liquid at room temperature?','Mercury','Iron','Silver','Aluminum'],
+['Food','Which food can last thousands of years without going bad?','Honey','Bread','Cheese','Rice cakes'],
+['Space','Which planet has a giant storm called the Great Red Spot?','Jupiter','Mars','Saturn','Neptune'],
+['Animals','What is the fastest bird when diving?','Peregrine falcon','Ostrich','Hummingbird','Bald eagle'],
+['Animals','How many arms does a starfish usually have?','5','4','6','8'],
+['Animals','Which animal has blue blood?','Octopus','Frog','Shark','Dolphin'],
+['World','How many time zones does Russia have?','11','5','7','15'],
+['Weird facts','Which month has the fewest days?','February','April','June','November'],
+['Food','What are french fries made from?','Potatoes','Corn','Rice','Carrots'],
+['Food','Which nut is used to make marzipan?','Almond','Peanut','Walnut','Cashew'],
+['Animals','What do you call a baby frog?','Tadpole','Froglet pup','Hatchling','Larva cub'],
+['Animals','How many eyes does a bee have?','5','2','4','8'],
+['Space','What is at the center of our solar system?','The Sun','Earth','Jupiter','The Moon'],
+['World','Which country is shaped like a boot?','Italy','Spain','Greece','Chile'],
+['Weird facts','What color is a giraffe\'s tongue?','Dark purple','Pink','Green','Yellow'],
+['Games','How many cards are in a standard deck, not counting jokers?','52','48','54','50'],
+['Sports','How many points is a touchdown worth in American football?','6','3','7','4'],
+['Animals','What is the largest living bird?','Ostrich','Emu','Albatross','Condor'],
+['Food','Which country did pizza come from?','Italy','France','Greece','Spain'],
+['Weird facts','Which part of your body keeps growing your whole life?','Nails and hair','Eyes','Teeth','Bones'],
+['Space','How many planets are in our solar system?','8','7','9','10']];
+const TQN=20;
+function tqNext(s){if(s.i>=TQN){end(s,'You got '+s.right+' of '+TQN+' right!');return}const q=s.qs[s.i],o=[1,2,3,4].sort(()=>Math.random()-.5);s.cur={cat:q[0],q:q[1],o:o.map(k=>q[k+1]),a:o.indexOf(1)};s.tl=15;s.pick=-1;s.wt=0}
+function tqPick(s,k){if(s.pick>=0||!s.cur)return;s.pick=k;s.wt=1.3;if(k===s.cur.a){s.right++;s.streak++;const p=100+Math.round(s.tl*10)+Math.min(s.streak,10)*20;s.score+=p;s.fl.push({x:180,y:150,s:'+'+p,l:.9});beep(880,.15,'triangle',.06);P.burst(s.ps,180,300+k*0,'#1dd1a1',16,200)}else{s.streak=0;beep(130,.3,'sawtooth',.05)}}
+add({id:'trivia-blitz',name:'Trivia Blitz',tag:'Brain',unit:'Points',blurb:'20 quick questions about animals, space, food, sports and weird facts.',
+how:'Pick the right answer before the timer runs out. Faster answers and long streaks score more. Keys 1 to 4 work too. Each round has 20 questions.',
+start(s){const a=TQ.slice().sort(()=>Math.random()-.5);Object.assign(s,{qs:a.slice(0,TQN),i:0,right:0,streak:0,ps:[],fl:[]});tqNext(s)},
+step(s,d){P.step(s.ps,d);flStep(s.fl,d);if(!s.cur)return;if(s.pick<0){s.tl-=d;if(s.tl<=0){s.tl=0;s.pick=4;s.streak=0;s.wt=1.3;beep(130,.3,'sawtooth',.05)}}else{s.wt-=d;if(s.wt<=0){s.i++;tqNext(s)}}},
+draw(s,c){bg(c,'#1d2b4a');if(!s.cur)return;const q=s.cur;
+  tx(c,'Question '+Math.min(s.i+1,TQN)+' of '+TQN,20,30,18,'#fff4e6','left');tx(c,s.score+'',340,30,22,'#ffd23f','right');bar(c,20,52,320,10,s.tl/15,s.tl<5?'#ff5b4f':'#1dd1a1','#ffffff1a');
+  rr(c,130,76,100,26,13,'#ffd23f');tx(c,q.cat,180,90,14,'#1c1226',0,1);wrap(c,q.q,180,165,310,30,24,'#fff4e6');
+  q.o.forEach((t,k)=>{const y=250+k*66;let col='#ffffff1f',ink='#fff4e6';if(s.pick>=0){if(k===q.a){col='#1dd1a1';ink='#1c1226'}else if(k===s.pick){col='#ff5b4f';ink='#1c1226'}}
+    rr(c,20,y,320,56,14,col);tx(c,k+1+'',44,y+28,18,ink);wrap(c,t,190,y+28,260,20,17,ink,1)});
+  if(s.pick===4)tx(c,"Time's up!",180,520,22,'#ff5b4f');else if(s.streak>1)tx(c,'Streak x'+s.streak,180,520,20,'#ffd23f');
+  P.draw(c,s.ps);flDraw(c,s.fl,'#ffd23f')},
+down(s,x,y){for(let k=0;k<4;k++){const by=250+k*66;if(x>20&&x<340&&y>by&&y<by+56)tqPick(s,k)}},
+key(s,k,r){const i=['1','2','3','4'].indexOf(k);if(i>=0&&!r)tqPick(s,i)}});
+
+/* 27 Mind Reader (20 Questions) */
+const QQ={a:'Is it an animal?',f:'Is it a food?',mam:'Is it a mammal?',bird:'Is it a bird?',wat:'Does it live in water?',pet:'Do people keep it as a pet?',big:'Is it bigger than a person?',
+  pat:'Does it have stripes or spots?',fly:'Can it fly?',meat:'Does it eat meat?',farm:'Does it live on a farm?',legs4:'Does it have four legs?',sweet:'Is it sweet?',fruit:'Is it a fruit?',
+  hot:'Is it usually eaten hot?',red:'Is it red?',bfast:'Do people often eat it for breakfast?',cheese:'Does it usually come with cheese?',elec:'Does it use electricity or batteries?',
+  kitch:'Is it usually found in a kitchen?',out:'Is it mostly used outside?',wheel:'Does it have wheels?',pocket:'Can it fit in your pocket?',play:'Is it used for playing or sports?',
+  screen:'Does it have a screen?',round:'Is it round?',yellow:'Is it yellow?',music:'Does it make music?',sch:'Do you use it for school or work?'};
+const QI=[['a dog','a mam pet legs4 meat'],['a cat','a mam pet legs4 meat'],['a horse','a mam big farm legs4'],['a cow','a mam big farm legs4 pat'],['a pig','a mam farm legs4'],
+  ['a chicken','a bird farm'],['a shark','a wat big meat'],['a dolphin','a mam wat big meat'],['a whale','a mam wat big'],['an elephant','a mam big legs4'],['a lion','a mam big legs4 meat yellow'],
+  ['a tiger','a mam big legs4 meat pat'],['a zebra','a mam legs4 pat'],['a giraffe','a mam big legs4 pat'],['a penguin','a bird wat meat'],['an eagle','a bird fly meat'],['a parrot','a bird fly pet'],
+  ['a goldfish','a wat pet'],['a frog','a wat legs4 meat'],['a snake','a meat'],['a bee','a fly pat yellow'],['a butterfly','a fly pat'],['a spider','a meat'],['a rabbit','a mam pet legs4'],
+  ['pizza','f hot cheese round'],['an apple','f fruit sweet red round'],['a banana','f fruit sweet yellow'],['a burger','f hot round'],['ice cream','f sweet'],['pancakes','f hot sweet bfast round'],
+  ['cereal','f bfast sweet'],['a strawberry','f fruit sweet red'],['a watermelon','f fruit sweet round'],['a cookie','f sweet round'],['a taco','f hot cheese'],['an egg','f bfast hot'],['a lemon','f fruit yellow'],
+  ['a phone','elec pocket screen sch'],['a TV','elec screen'],['a laptop','elec screen sch'],['a bicycle','out wheel play'],['a car','out wheel big elec'],['a skateboard','out wheel play'],
+  ['a soccer ball','out play round'],['a basketball','out play round'],['a fridge','elec kitch big'],['a microwave','elec kitch'],['a spoon','kitch pocket'],['a pencil','pocket sch'],['a book','sch'],
+  ['an umbrella','out'],['a guitar','music play'],['a lamp','elec'],['a clock','round'],['a key','pocket'],['headphones','elec music'],['a game controller','elec play'],['a backpack','sch'],['a chair',''],['a piano','music big']]
+  .map(([n,k])=>({n,k:new Set(k.split(' ').filter(Boolean))}));
+const QK=Object.keys(QQ);
+function mrBest(s){const al=s.items.filter((it,i)=>!s.out.has(i));let mn=1e9;al.forEach(it=>mn=Math.min(mn,it.mm||0));return{al,mn,top:al.filter(it=>(it.mm||0)===mn)}}
+function mrNext(s){const{al,top}=mrBest(s);if(!al.length){mrEnd(s,0);return}
+  if(s.n>=20||(top.length===1&&s.n>=5)||(top.length>1&&!QK.some(k=>!s.asked.has(k)&&top.some(t=>t.k.has(k))&&top.some(t=>!t.k.has(k))))){s.mode='guess';s.g=top[RI(0,top.length-1)];s.n++;return}
+  const pool=top.length>1?top:al.filter(it=>(it.mm||0)<=(top[0].mm||0)+1);let bk=null,bs=1e9;for(const k of QK){if(s.asked.has(k))continue;const y=pool.filter(t=>t.k.has(k)).length,sc=Math.abs(pool.length-2*y);if(y&&y<pool.length&&sc<bs){bs=sc;bk=k}}
+  if(!bk){s.mode='guess';s.g=top[RI(0,top.length-1)];s.n++;return}s.mode='ask';s.qk=bk;s.n++}
+function mrEnd(s,won){s.mode='done';if(won){s.score=s.n;s.msg2='Got it in '+s.n+' questions!';beep(880,.3,'triangle',.06);end(s,'I guessed it: '+s.g.n+'!')}else{s.score=20;beep(500,.3,'triangle',.06);end(s,'You stumped me!')}}
+function mrAns(s,v){if(s.mode==='ask'){s.asked.add(s.qk);if(v!==2)s.items.forEach(it=>{if(it.k.has(s.qk)!==(v===1))it.mm=(it.mm||0)+1});s.hist.unshift([QQ[s.qk],v]);beep(v===1?600:v===0?400:500,.05,'triangle',.04);mrNext(s)}
+  else if(s.mode==='guess'){if(v===1)mrEnd(s,1);else{s.out.add(s.items.indexOf(s.g));s.hist.unshift(['Is it '+s.g.n+'?',0]);if(s.n>=20)mrEnd(s,0);else mrNext(s)}}}
+add({id:'mind-reader',name:'Mind Reader',tag:'Brain',unit:'Questions',blurb:'Think of an animal, food or everyday thing. Can the game guess it in 20 questions?',
+how:'Think of an animal, a food or an everyday thing, like a dog, pizza or a phone. Answer each question with Yes, No or Not sure. Keys Y, N and U work too. Your score is how many questions it needed, and 20 means you stumped it.',
+start(s){Object.assign(s,{items:QI.map(it=>({n:it.n,k:it.k,mm:0})),asked:new Set(),out:new Set(),n:0,hist:[],mode:'ask',ps:[],t:0});mrNext(s)},
+step(s,d){s.t+=d},
+draw(s,c){bg(c,'#123c4a');ci(c,180,120,58,'#1b5566');ci(c,180,120,40+Math.sin(s.t*3)*3,'#2bc3c9');eyes(c,180,114,12,Math.sin(s.t*1.3),0);
+  tx(c,s.mode==='done'?'':'Question '+Math.min(s.n,20)+' of 20',180,200,18,'#cfe9ec',0,1);
+  const txt=s.mode==='guess'?'Is it '+s.g.n+'?':s.mode==='ask'?QQ[s.qk]:s.mode==='done'&&s.g&&s.score<20?'It was '+s.g.n+'!':'You stumped me!';wrap(c,txt,180,255,310,32,28,'#fff4e6');
+  [['Yes','#1dd1a1'],['No','#ff5b4f'],['Not sure','#ffffff33']].forEach(([t,col],k)=>{if(s.mode==='guess'&&k===2)return;rr(c,20+k*110,320,100,56,14,col);tx(c,t,70+k*110,348,20,k===2?'#fff4e6':'#1c1226')});
+  s.hist.slice(0,5).forEach(([q,v],i)=>{c.globalAlpha=1-i*.17;tx(c,q.replace(/\?$/,'')+': '+['No','Yes','Not sure'][v],180,410+i*24,14,'#cfe9ec',0,1)});c.globalAlpha=1},
+down(s,x,y){if(y<320||y>376||s.mode==='done')return;const k=Math.floor((x-20)/110);if(k<0||k>2)return;if(s.mode==='guess'&&k===2)return;mrAns(s,k===0?1:k===1?0:2)},
+key(s,k,r){if(r||s.mode==='done')return;if(k==='y')mrAns(s,1);if(k==='n')mrAns(s,0);if(k==='u'&&s.mode==='ask')mrAns(s,2)}});
 
 /* ---------- shell ---------- */
 const pc=$('cv'),px=pc.getContext('2d');
