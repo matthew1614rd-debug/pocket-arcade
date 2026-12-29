@@ -695,7 +695,7 @@ addEventListener('resize',fit);
 function ov(t,m,sc,go){$('ovt').textContent=t;$('ovm').textContent=m;$('ovs').innerHTML='';if(sc)$('ovs').append(...sc);$('ovgo').textContent=go;$('ov').classList.add('on');setTimeout(()=>$('ovgo').focus(),30)}
 function openGame(id){const g=games.find(q=>q.id===id);if(!g)return closeGame();G=g;cur=fresh();run=false;for(const k in keys)keys[k]=false;
   $('play').classList.add('on');$('gname').textContent=g.name;$('ul').textContent=g.unit;$('bs').textContent=fmt(best[g.id]);document.body.style.overflow='hidden';fit();
-  ov(g.name,g.how,null,'Play');hotSave()}
+  ov(g.name,g.how,null,'Play');hotSave();try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'game/'+g.id,title:g.name,event:true})}catch(e){}}
 function closeGame(){cur=null;G=null;run=false;$('play').classList.remove('on');$('ov').classList.remove('on');document.body.style.overflow='';paintBest();hotSave()}
 function startRun(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}try{AC&&AC.resume&&AC.resume()}catch(e){}
   if(!cur||cur.over)cur=fresh();run=true;$('ov').classList.remove('on');pc.focus()}
@@ -737,5 +737,7 @@ const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=
 hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data||{});
 }
 </script>
+<script data-goatcounter="https://pocket-arcade-games.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
