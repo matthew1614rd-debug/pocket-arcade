@@ -136,12 +136,12 @@ let touchUI=isTouch;
 const renderer=new THREE.WebGLRenderer({canvas:glCv,antialias:!isTouch,context:window.__GLCTX||undefined,powerPreference:'high-performance'});
 renderer.setClearColor(0x8FD3F4);renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();scene.background=new THREE.Color(PAL.sky);scene.fog=new THREE.Fog(0xb4d6ee,150,420);
-const camera=new THREE.PerspectiveCamera(58,1,.5,900);
+const camera=new THREE.PerspectiveCamera(58,1,1.5,900);
 const hemi=new THREE.HemisphereLight(0xe8f6ff,0x5d6b54,1.15);scene.add(hemi);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 const SUN_DIR=new THREE.Vector3(55,70,-35).normalize();
 const sun=new THREE.DirectionalLight(0xfff4e0,2.2);sun.position.copy(SUN_DIR).multiplyScalar(90);scene.add(sun);scene.add(sun.target);
-sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:220});sun.shadow.bias=-.0008;
+sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:220});sun.shadow.bias=-.0005;sun.shadow.normalBias=.04;
 const matCache={};
 function mat(c,o){const k=c+(o?JSON.stringify(o):'');return matCache[k]||(matCache[k]=new THREE.MeshLambertMaterial(Object.assign({color:c,flatShading:true},o||{})))}
 /* ---------- effects: sky, procedural ground, roughness, fake subsurface light, water reflections, AO, light shafts, motion blur, colour grade ---------- */
@@ -172,7 +172,7 @@ function fxShader(m,opts){m.onBeforeCompile=sh=>{sh.uniforms.sunV=FXU.sunV;
   if(opts.rough)f=f.replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(roughness-.3+.5*nz2,.3,1.);');
   if(opts.sss)f=f.replace('#include <opaque_fragment>',SSS_GLSL(opts.sss[0],opts.sss[1])+'\n#include <opaque_fragment>');
   sh.fragmentShader=f};m.customProgramCacheKey=()=>JSON.stringify(opts);return m}
-let _terrM=null,_leafM=null,_snowM=null,_roadM=null;
+let _terrM=null,_leafM=null,_snowM=null,_roadM=null,_roadL=null;
 const terrainMat=()=>_terrM||(_terrM=fxShader(new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.92,metalness:0,envMapIntensity:.35}),{noise:1,rough:1,sss:['.75,.85,1.','smoothstep(.55,.85,dot(diffuseColor.rgb,vec3(.33)))']}));
 const leafMat=()=>_leafM||(_leafM=fxShader(new THREE.MeshLambertMaterial({color:PAL.pine,flatShading:true}),{inst:1,sss:['.55,.95,.35','.9']}));
 const snowMat=()=>_snowM||(_snowM=fxShader(new THREE.MeshLambertMaterial({color:'#ffffff',flatShading:true}),{inst:1,sss:['.7,.85,1.','.6']}));
@@ -242,21 +242,21 @@ function buildChunk(c){const d0=c*CL;let xm=0;for(let k=0;k<=8;k++)xm+=cX(d0+k*8
   const st=QL===0?2:1,pos=[],col=[],zc=new THREE.Color(),tmp=new THREE.Color();
   for(let i=0;i+st<ni;i+=st)for(let j=0;j+st<nj;j+=st){const xa=x0+i*ES,xb=x0+(i+st)*ES,da=d0+j*ES,db=d0+(j+st)*ES;
     const h00=data[i][j],h10=data[i+st][j],h01=data[i][j+st],h11=data[i+st][j+st];
-    const mx=(xa+xb)/2,md=(da+db)/2;if(Math.abs(mx-cX(md))<7&&!inGap(md)&&md<SEA_X)continue;
+    const mx=(xa+xb)/2,md=(da+db)/2;const sink=(x,d)=>(!inGap(d)&&d<SEA_X&&Math.abs(x-cX(d))<9.6)?.35:0;
     const z=zoneAt(md),hc=(h00+h10+h01+h11)/4-hB(md),steep=Math.max(Math.abs(h10-h00),Math.abs(h01-h00),Math.abs(h11-h00))/ (ES*st);
     let base=ZCOL[z][(i+j)&1];if(steep>1.1)base='#8a8279';if(inGap(md)||md>=SEA_X-2)base='#9c5f33';if(md>PIER_A-6&&Math.abs(mx-cX(md))>9)base='#7d858b';
     if(ZONES[z].snow&&hc<-6&&steep>.5)base='#b9c7cc';
     zc.set(base);const jit=(hash2(i+c*999,j)-.5)*.08;zc.offsetHSL(0,0,jit);
     const tri=(ax,ay,az,bx,by,bz,cx2,cy,cz)=>{pos.push(ax,ay,az,bx,by,bz,cx2,cy,cz);for(let q=0;q<3;q++)col.push(zc.r,zc.g,zc.b)};
-    tri(xa,h00,-da,xb,h10,-da,xa,h01,-db);tmp.copy(zc);zc.offsetHSL(0,0,-.025);tri(xb,h10,-da,xb,h11,-db,xa,h01,-db);zc.copy(tmp)}
+    const s00=h00-sink(xa,da),s10=h10-sink(xb,da),s01=h01-sink(xa,db),s11=h11-sink(xb,db);tri(xa,s00,-da,xb,s10,-da,xa,s01,-db);tmp.copy(zc);zc.offsetHSL(0,0,-.025);tri(xb,s10,-da,xb,s11,-db,xa,s01,-db);zc.copy(tmp)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
   const tm=new THREE.Mesh(g,QL>=1?terrainMat():mat('#ffffff',{vertexColors:true}));tm.receiveShadow=true;add(ch,tm);
   // road ribbon
   if(d0<SEA_X){const rp=[],uv=[],idx=[];let n=0;for(let d=d0;d<=Math.min(d0+CL,SEA_X);d+=2){if(inGap(d)&&inGap(d+.01)){continue}const f=roadFrame(d);
-      for(const s of[-1,1]){const x=f.x+f.rx*8.9*s,z=f.z+f.rz*8.9*s;rp.push(x,hB(-z)+.06,z);uv.push(s<0?0:1,d/24)}
+      for(const s of[-1,1]){const x=f.x+f.rx*9.3*s,z=f.z+f.rz*9.3*s;rp.push(x,hB(-z)+.08,z);uv.push(s<0?0:1,d/24)}
       if(n>0){const a=(n-1)*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}n++}
     if(n>1){const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(rp,3));rg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));rg.setIndex(idx);rg.computeVertexNormals();
-      const rm=new THREE.Mesh(rg,QL>=1?(_roadM||(_roadM=new THREE.MeshStandardMaterial({map:roadTex,roughnessMap:roadRough,roughness:1,metalness:0,envMapIntensity:.6}))):new THREE.MeshLambertMaterial({map:roadTex}));rm.receiveShadow=true;add(ch,rm)}}
+      const rm=new THREE.Mesh(rg,QL>=1?(_roadM||(_roadM=new THREE.MeshStandardMaterial({map:roadTex,roughnessMap:roadRough,roughness:1,metalness:0,envMapIntensity:.6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}))):(_roadL||(_roadL=new THREE.MeshLambertMaterial({map:roadTex,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}))));rm.receiveShadow=true;add(ch,rm)}}
   decorate(ch,x0);
   return ch}
 function add(ch,m){scene.add(m);ch.meshes.push(m)}
