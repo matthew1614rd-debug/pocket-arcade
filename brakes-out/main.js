@@ -6,7 +6,6 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 
 /* models made in Blender (brakes-assets.glb); if they fail to load the game falls back to simple shapes */
@@ -181,21 +180,21 @@ const RAYS={uniforms:{tDiffuse:{value:null},sunPos:{value:new THREE.Vector2(.5,1
   fragmentShader:`uniform sampler2D tDiffuse;uniform vec2 sunPos;uniform float k;varying vec2 vUv;void main(){vec3 base=texture2D(tDiffuse,vUv).rgb;vec2 d=(vUv-sunPos)/28.;vec2 uv=vUv;vec3 acc=vec3(0.);float w=1.;
     for(int i=0;i<28;i++){uv-=d;vec3 c=texture2D(tDiffuse,clamp(uv,0.,1.)).rgb;acc+=c*max(0.,dot(c,vec3(.333))-.8)*w;w*=.94;}gl_FragColor=vec4(base+acc*k*.22*vec3(1.,.93,.8),1.);}`};
 const MBLUR={uniforms:{tDiffuse:{value:null},amt:{value:0},ctr:{value:new THREE.Vector2(.5,.45)}},vertexShader:RAYS.vertexShader,
-  fragmentShader:`uniform sampler2D tDiffuse;uniform float amt;uniform vec2 ctr;varying vec2 vUv;void main(){vec2 d=(vUv-ctr)*amt;float e=smoothstep(.05,.45,length(vUv-ctr));vec3 c=vec3(0.);
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float amt;uniform vec2 ctr;varying vec2 vUv;void main(){vec2 d=(vUv-ctr)*amt;float e=smoothstep(.25,.7,length(vUv-ctr));vec3 c=vec3(0.);
     for(int i=0;i<8;i++)c+=texture2D(tDiffuse,vUv-d*e*float(i)/7.).rgb;gl_FragColor=vec4(c/8.,1.);}`};
 const GRADE={uniforms:{tDiffuse:{value:null}},vertexShader:RAYS.vertexShader,
   fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;c=(c-.5)*1.07+.5;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.14);
     c*=mix(vec3(.95,.99,1.06),vec3(1.025,1.,.97),smoothstep(.15,.85,l));vec2 q=vUv-.5;c*=1.-dot(q,q)*.5;gl_FragColor=vec4(clamp(c,0.,1.),1.);}`};
 function buildComposer(){if(composer){composer.dispose();composer=null}PS={};if(QL<1||window.__NOFX)return;
   try{const hf=canHalf();composer=hf?new EffectComposer(renderer):new EffectComposer(renderer,new THREE.WebGLRenderTarget(W,H,{type:THREE.UnsignedByteType}));composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(W,H);composer.addPass(new RenderPass(scene,camera));
-    if(QL===2){if(renderer.capabilities.isWebGL2)try{const ao=new GTAOPass(scene,camera,W,H);ao.blendIntensity=.85;ao.updateGtaoMaterial({radius:2.2,distanceExponent:1.2,thickness:1.5,scale:1});composer.addPass(ao);PS.ao=ao}catch(e){}
+    if(QL===2){
       PS.rays=new ShaderPass(RAYS);composer.addPass(PS.rays)}
     PS.blur=new ShaderPass(MBLUR);composer.addPass(PS.blur);composer.addPass(new OutputPass());PS.grade=new ShaderPass(GRADE);composer.addPass(PS.grade)}catch(e){console.warn('effects off',e);composer=null}}
 const _sp=new THREE.Vector3();
 function fxFrame(){sky.position.copy(camera.position);FXU.sunV.value.copy(SUN_DIR).transformDirection(camera.matrixWorldInverse);
   if(!composer)return;if(PS.rays){_sp.copy(camera.position).addScaledVector(SUN_DIR,400).project(camera);const on=_sp.z<1;const dx=_sp.x*.5,dy=_sp.y*.5;PS.rays.uniforms.sunPos.value.set(dx+.5,dy+.5);
     const dist=Math.hypot(dx,dy);PS.rays.uniforms.k.value=on?clamp(1.6-dist,0,1):0;PS.rays.enabled=PS.rays.uniforms.k.value>.01}
-  const sp=run&&run.truck?speedOf(run.truck.body):0,a=clamp((sp-14)/40,0,1)*.05;PS.blur.uniforms.amt.value=a;PS.blur.enabled=a>.002}
+  const sp=run&&run.truck?camV:0,a=clamp((sp-22)/40,0,1)*.03;PS.blur.uniforms.amt.value=a;PS.blur.enabled=a>.004}
 function cvTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=window.__GLCTX?THREE.NoColorSpace:THREE.SRGBColorSpace;t.anisotropy=4;return t}
 const roadTex=cvTex(256,512,(g,w,h)=>{g.fillStyle=PAL.asphalt;g.fillRect(0,0,w,h);const r=mulberry(5);for(let i=0;i<900;i++){g.fillStyle=r()<.5?'#33383d':'#25292c';g.fillRect(r()*w,r()*h,2,2)}
   g.fillStyle='#e9eef0';g.fillRect(10,0,6,h);g.fillRect(w-16,0,6,h);g.fillStyle=PAL.amber;g.fillRect(w/2-8,0,5,h);g.fillRect(w/2+3,0,5,h);
@@ -253,10 +252,10 @@ function buildChunk(c){const d0=c*CL;let xm=0;for(let k=0;k<=8;k++)xm+=cX(d0+k*8
   const tm=new THREE.Mesh(g,QL>=1?terrainMat():mat('#ffffff',{vertexColors:true}));tm.receiveShadow=true;add(ch,tm);
   // road ribbon
   if(d0<SEA_X){const rp=[],uv=[],idx=[];let n=0;for(let d=d0;d<=Math.min(d0+CL,SEA_X);d+=2){if(inGap(d)&&inGap(d+.01)){continue}const f=roadFrame(d);
-      for(const s of[-1,1]){const x=f.x+f.rx*9.3*s,z=f.z+f.rz*9.3*s;rp.push(x,hB(-z)+.08,z);uv.push(s<0?0:1,d/24)}
+      for(const s of[-1,1]){const x=f.x+f.rx*9.3*s,z=f.z+f.rz*9.3*s;rp.push(x,hB(-z)+.015,z);uv.push(s<0?0:1,d/24)}
       if(n>0){const a=(n-1)*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}n++}
     if(n>1){const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(rp,3));rg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));rg.setIndex(idx);rg.computeVertexNormals();
-      const rm=new THREE.Mesh(rg,QL>=1?(_roadM||(_roadM=new THREE.MeshStandardMaterial({map:roadTex,roughnessMap:roadRough,roughness:1,metalness:0,envMapIntensity:.6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}))):(_roadL||(_roadL=new THREE.MeshLambertMaterial({map:roadTex,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}))));rm.receiveShadow=true;add(ch,rm)}}
+      const rm=new THREE.Mesh(rg,QL>=1?(_roadM||(_roadM=new THREE.MeshStandardMaterial({map:roadTex,roughnessMap:roadRough,roughness:1,metalness:0,envMapIntensity:.6}))):(_roadL||(_roadL=new THREE.MeshLambertMaterial({map:roadTex}))));rm.receiveShadow=true;add(ch,rm)}}
   decorate(ch,x0);
   return ch}
 function add(ch,m){scene.add(m);ch.meshes.push(m)}
@@ -847,15 +846,17 @@ show.scene.add(new THREE.HemisphereLight(0xffffff,0x445544,1.3));{const dl=new T
 function showroom(T){if(show.id===T.id)return;if(show.g)show.scene.remove(show.g);const M=buildModel(T);const g=new THREE.Group();g.add(M.g);M.g.position.y=T.r+.35*T.h+.12;
   T.axles.forEach(ax=>{for(const s of[-1,1]){const w=wheelMesh(T.r,.42+T.r*.25);w.position.set(s*(T.wid/2-.25),T.r,-ax);g.add(w)}});show.scene.add(g);show.g=g;show.id=T.id;show.tt.scale.set(T.len*.62,1,T.len*.62)}
 let camSnap=true;const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();
+let camV=0,camT=null,camF=null;
 function stepCam(rdt){let target,fwdX,fwdZ,len=pickT().len,v=0;
   if(run){const t=run.truck,d=run.dusty;len=t.T.len;const b=(d&&(run.ejected&&!t.wreck||t.wreck&&run.wreckT>1))?d.body:t.body;target=b===t.body&&run.pp?camTgt:b.position;v=speedOf(b);const dd=-b.position.z,f=roadFrame(dd);fwdX=f.fx;fwdZ=f.fz;
     const vx=b.velocity.x,vz=b.velocity.z,vl=Math.hypot(vx,vz);if(vl>6){const k=clamp((vl-6)/10,0,.5);fwdX=lerp(fwdX,vx/vl,k);fwdZ=lerp(fwdZ,vz/vl,k);const n=Math.hypot(fwdX,fwdZ);fwdX/=n;fwdZ/=n}}
   else{const f=roadFrame(START_D);target=new THREE.Vector3(f.x,hB(START_D)+1.2,f.z);const a=rt*.18;fwdX=Math.sin(a)*.8+f.fx*.2;fwdZ=-Math.cos(a)*.8+f.fz*.2;const n=Math.hypot(fwdX,fwdZ);fwdX/=n;fwdZ/=n}
+  if(run){camV=lerp(camV,v,1-Math.exp(-rdt*1.5));v=camV;const tg=new THREE.Vector3(target.x,target.y,target.z);if(!camT||camSnap){camT=tg;camF=new THREE.Vector2(fwdX,fwdZ)}else{const ty=camT.y;camT.lerp(tg,1-Math.exp(-rdt*14));camT.y=ty;camT.y=lerp(camT.y,target.y,1-Math.exp(-rdt*(run.phase==='count'?2:5)));camF.lerp(new THREE.Vector2(fwdX,fwdZ),1-Math.exp(-rdt*3)).normalize()}target=camT;fwdX=camF.x;fwdZ=camF.y}else{camV=0;camT=null}
   const dist=run?8+len*.7+v*.1:9+len*.9,hgt=run?11+len*.75+v*.1:4+len*.35,ahead=run?7+v*.3:0;
   const want=new THREE.Vector3(target.x-fwdX*dist,target.y+hgt,target.z-fwdZ*dist),look=new THREE.Vector3(target.x+fwdX*ahead,target.y+(run?0:.6),target.z+fwdZ*ahead);
   if(camSnap){camPos.copy(want);camLook.copy(look);camSnap=false}else{const k=1-Math.exp(-rdt*(run?4:2));camPos.lerp(want,k);camLook.lerp(look,1-Math.exp(-rdt*6))}
   const gy=terrainH(camPos.x,-camPos.z)+2.5,need=Math.max(0,gy-camPos.y);camLift=need>camLift?lerp(camLift,need,1-Math.exp(-rdt*10)):lerp(camLift,need,1-Math.exp(-rdt*2));
-  camera.position.copy(camPos);camera.position.y+=camLift;if(camShake>0&&S.set.shake){camera.position.x+=R(-1,1)*camShake*.5;camera.position.y+=R(-1,1)*camShake*.5;camShake=Math.max(0,camShake-rdt*2.2)}else camShake=Math.max(0,camShake-rdt*2.2);
+  camera.position.copy(camPos);camera.position.y+=camLift;if(camShake>0&&S.set.shake){const a=Math.min(camShake,1)*.22;camera.position.x+=Math.sin(rt*37)*a;camera.position.y+=Math.sin(rt*29+1.3)*a}camShake=Math.max(0,camShake-rdt*3);
   camera.lookAt(camLook);sun.position.set(target.x+SUN_DIR.x*90,target.y+SUN_DIR.y*90,target.z+SUN_DIR.z*90);sun.target.position.copy(target);sun.target.updateMatrixWorld()}
 
 /* ---------- main loop ---------- */
